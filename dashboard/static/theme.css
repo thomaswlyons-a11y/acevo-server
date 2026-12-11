@@ -97,10 +97,13 @@ body {
 }
 
 /* Top app bar */
-.topbar {
+.dashboard-header {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.topbar {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -143,6 +146,11 @@ body {
 }
 
 .tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
   padding: 0 20px;
   background: var(--md-sys-color-surface);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
@@ -150,9 +158,87 @@ body {
 
 .tabbar md-tabs {
   max-width: 620px;
+  flex: 1 1 34rem;
+  min-width: 0;
+}
+
+#session-time-format {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+#session-time-label {
+  margin-right: 10px;
+}
+
+#session-time-format label {
+  position: relative;
+  padding: 7px 12px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 20px 0 0 20px;
+}
+
+#session-time-format label:last-child {
+  border-left: 0;
+  border-radius: 0 20px 20px 0;
+}
+
+#session-time-format input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#session-time-format label:has(:checked) {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+#session-time-format label:has(:focus-visible) {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
 /* Status chip */
+.update-spinner {
+  display: none;
+}
+#btn-game-update.updating .update-spinner {
+  display: inline-block;
+  vertical-align: -0.15em;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.35em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: update-spin 0.8s linear infinite;
+}
+@keyframes update-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #btn-game-update.updating .update-spinner {
+    animation: none;
+  }
+}
+#update-message {
+  margin: 0;
+  padding: 8px 20px;
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+  font-size: 0.875rem;
+}
+
 .status-chip {
   display: inline-flex;
   align-items: center;
@@ -242,6 +328,11 @@ body {
     justify-content: flex-end;
     width: 100%;
     gap: 8px;
+  }
+
+  .primary-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .topbar-statuses {
@@ -1155,16 +1246,23 @@ md-outlined-select {
 
   #btn-start,
   #btn-stop,
-  #btn-restart {
+  #btn-restart,
+  #btn-game-update,
+  #btn-save-apply {
     grid-column: span 2;
   }
 
   #btn-save {
-    grid-column: span 2;
+    grid-column: span 1;
   }
 
+  #btn-save,
+  #btn-game-update,
   #btn-save-apply {
-    grid-column: span 3;
+    --md-outlined-button-leading-space: 4px;
+    --md-outlined-button-trailing-space: 4px;
+    --md-filled-button-leading-space: 4px;
+    --md-filled-button-trailing-space: 4px;
   }
 
   .theme-toggle {
@@ -1466,4 +1564,174 @@ md-outlined-select {
   .car-row > :nth-child(4) {
     grid-column: 3;
   }
+}
+
+/* Windows launcher panels within the dashboard shell. */
+[data-mobile-section="server-info"],
+[data-mobile-section="event-settings"],
+#sessions-container .card {
+  border: 2px solid #c80012;
+  border-radius: 7px;
+}
+[data-theme="dark"] {
+  --launcher-accent: #ff777f;
+}
+#event-tabs {
+  display: flex;
+  gap: 14px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  margin-bottom: 20px;
+}
+#event-tabs button {
+  font: inherit;
+  font-size: 1.08rem;
+  background: transparent;
+  color: inherit;
+  padding: 5px 2px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+#event-tabs button[aria-selected="true"] {
+  border-color: var(--launcher-accent, #c80012);
+}
+[data-mobile-section="event-settings"] {
+  min-height: 425px;
+}
+.launcher-advanced summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.launcher-advanced[open] summary {
+  margin-bottom: 12px;
+}
+.launcher-range {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+}
+.launcher-range input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--launcher-accent, #c80012);
+}
+.official-cars {
+  font: inherit;
+  border: 0;
+  background: #137342;
+  color: white;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  #col-event {
+    order: 0;
+  }
+  #col-sessions {
+    order: 1;
+  }
+  #col-server {
+    order: 2;
+  }
+  [data-mobile-section="event-settings"] {
+    min-height: 0;
+  }
+}
+
+.layout .card h2 {
+  color: var(--md-sys-color-on-surface);
+}
+.layout md-outlined-text-field {
+  --md-outlined-text-field-top-space: 9px;
+  --md-outlined-text-field-bottom-space: 9px;
+}
+.layout md-outlined-select {
+  --md-outlined-select-text-field-top-space: 9px;
+  --md-outlined-select-text-field-bottom-space: 9px;
+}
+#server-fields > .switch-row {
+  grid-column: auto;
+}
+.session-clock {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.session-clock legend,
+.launcher-range span {
+  padding: 0 0 4px;
+  font-size: 0.85rem;
+}
+.session-clock input {
+  width: 3.2em;
+  line-height: 2em;
+  text-align: center;
+  background: var(--md-sys-color-surface);
+  color: inherit;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 4px;
+}
+@media (min-width: 1101px) {
+  #server-fields,
+  #sessions-container .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.layout {
+  --launcher-accent: #ba1422;
+}
+[data-theme="dark"] .layout {
+  --launcher-accent: #ff939a;
+}
+.layout :is([data-mobile-section="server-info"], [data-mobile-section="event-settings"], #sessions-container .card) {
+  border-color: var(--launcher-accent);
+}
+.pi-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.car-table {
+  max-width: 100%;
+  overflow: auto;
+}
+.car-table-content {
+  min-width: 440px;
+}
+.car-table :is(.cars-list-header, .car-row) {
+  display: grid;
+  grid-template-columns: 24px minmax(100px, 1fr) 54px 34px 58px 58px;
+  gap: 4px;
+  padding: 3px 4px;
+  align-items: center;
+}
+.car-table .cars-select-all {
+  grid-column: auto;
+}
+.car-table .cars-list-header {
+  position: sticky;
+  top: 0;
+  background: var(--launcher-accent);
+  color: #fff;
+  border-radius: 4px 4px 0 0;
+  font-size: 0.8rem;
+}
+[data-theme="dark"] .car-table .cars-list-header {
+  color: #261416;
+}
+.car-table .cars-list {
+  height: auto;
+  max-height: 460px;
+  scrollbar-gutter: auto;
+}
+.car-table .car-pi,
+.car-table .car-row > span {
+  font-size: 0.77rem;
+}
+.car-table .car-row md-outlined-text-field {
+  --md-outlined-text-field-top-space: 5px;
+  --md-outlined-text-field-bottom-space: 5px;
 }

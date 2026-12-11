@@ -34,7 +34,7 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(len(meta["cars"]), car_count)
         self.assertTrue(meta["tracks"]["practice"])
         self.assertTrue(meta["tracks"]["race_weekend"])
-        self.assertEqual(len(meta["enums"]["weather"]), 8)
+        self.assertEqual(len(meta["enums"]["weather"]), 7)
         self.assertEqual(len(meta["enums"]["server_type"]), 2)
         self.assertLessEqual(meta["pi_min"], meta["pi_max"])
 
@@ -710,7 +710,7 @@ class FrontendStaticTests(unittest.TestCase):
         self.assertIn("Mandatory pitstop (timed races over 20 minutes)", source)
         self.assertIn("Mandatory pitstop requires refuelling", source)
         self.assertIn("Mandatory pitstop requires tyre change", source)
-        self.assertIn("Mandatory pitstop window [sec]", source)
+        self.assertIn('label: "Mandatory pitstop window"', source)
         self.assertIn("const mandatoryEligible = timedRace && Number(s.length_sec) > 1200", source)
         self.assertIn("{ disabled: !mandatoryEligible }", source)
         self.assertIn("{ disabled: !mandatoryEnabled }", source)
@@ -795,7 +795,7 @@ class FrontendStaticTests(unittest.TestCase):
         self.assertIn("grid-template-columns: repeat(6, minmax(0, 1fr))", css)
         self.assertIn("safe-area-inset-top", css)
         self.assertIn("mobile-card-toggle", css)
-        self.assertEqual(html.count('data-mobile-section="'), 5)
+        self.assertEqual(html.count('data-mobile-section="'), 3)
         self.assertIn("card.dataset.mobileSection = `session-${key}`", app_js)
         self.assertIn("acevo-mobile-sections", app_js)
         self.assertNotIn("dirty-change-bar", html)
@@ -833,7 +833,7 @@ class FrontendStaticTests(unittest.TestCase):
         self.assertIn("asks before stopping it", html)
         self.assertIn("The car and its variants are", html)
         self.assertIn("open the Configuration tab", html)
-        self.assertIn("<h2>Cars</h2>", html)
+        self.assertIn('aria-controls="event-cars"', html)
         self.assertNotIn("Car Restrictions", html)
         self.assertIn("As a client, every driver", html)
         self.assertIn(r"%USERPROFILE%\Saved Games\ACE\mods", html)
@@ -901,6 +901,23 @@ class HttpIntegrationTests(unittest.TestCase):
                 self.assertEqual(resp.status, 200)
                 body = json.loads(resp.read())
             self.assertIn("cars", body)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+    def test_update_endpoints_use_dashboard_auth_and_require_a_verified_update(self):
+        httpd, port = self.make("test")
+        try:
+            for route in ("/api/server/update/check", "/api/server/update"):
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    self.post(port, route, {})
+                self.assertEqual(ctx.exception.code, 401)
+                ctx.exception.close()
+            with patch.object(server_control, "_update", {"state": "unknown"}):
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    self.post(port, "/api/server/update", {}, auth="admin:test")
+                self.assertEqual(ctx.exception.code, 409)
+                ctx.exception.close()
         finally:
             httpd.shutdown()
             httpd.server_close()
